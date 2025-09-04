@@ -3,6 +3,7 @@ var _a;
 // my logic is: 0 represents the little ball and 1 represents the x
 const row = 3;
 const column = 3;
+const btnRestart = document.getElementById("restart");
 let played = [0];
 let gameBoard = [
     [2, 2, 2],
@@ -32,7 +33,7 @@ function won(table) {
     }
     //third verification
     const storageValues_ = [];
-    for (let i = 3; i >= 0; i--) {
+    for (let i = table.length - 1; i >= 0; i--) {
         storageValues_.push(table[i][i]);
     }
     if (storageValues_[0] === 1 && storageValues_[1] === 1 && storageValues_[2] === 1) {
@@ -57,8 +58,7 @@ function won(table) {
             }
         }
     }
-    // if nothing
-    return 3; // 3 will be in case of a tie;
+    return 3;
 }
 function fillGameBoard() {
     var _a;
@@ -68,6 +68,14 @@ function fillGameBoard() {
             nDiv.id = `${r}-${c}`;
             nDiv.className = "square";
             (_a = document.getElementById("gameBoard")) === null || _a === void 0 ? void 0 : _a.appendChild(nDiv);
+        }
+    }
+}
+function disableSquares() {
+    for (let r = 0; r < row; r++) {
+        for (let c = 0; c < column; c++) {
+            let theDiv = document.getElementById(`${r}-${c}`);
+            theDiv === null || theDiv === void 0 ? void 0 : theDiv.style.pointerEvents = "none";
         }
     }
 }
@@ -96,7 +104,7 @@ for (let r = 0; r < row; r++) {
     for (let c = 0; c < column; c++) {
         const result = `${r.toString()}-${c.toString()}`;
         (_a = document.getElementById(result)) === null || _a === void 0 ? void 0 : _a.addEventListener("click", (ev) => {
-            var _a, _b, _c;
+            var _a, _b, _c, _d, _e, _f;
             const turn = defineTurn();
             const target = ev.target;
             const squareID = target.id;
@@ -110,9 +118,11 @@ for (let r = 0; r < row; r++) {
                 switch (whoWon) {
                     case 1:
                         (_a = document.getElementById("titleH3")) === null || _a === void 0 ? void 0 : _a.innerText = "O X venceu!";
+                        disableSquares();
                         break;
                     case 0:
                         (_b = document.getElementById("titleH3")) === null || _b === void 0 ? void 0 : _b.innerText = "O bolinha venceu!";
+                        disableSquares();
                         break;
                     case 3:
                         (_c = document.getElementById("titleH3")) === null || _c === void 0 ? void 0 : _c.innerText = "Deu empate!";
@@ -123,6 +133,7 @@ for (let r = 0; r < row; r++) {
                     default:
                         console.log("Vish, deu erro");
                 }
+                target.style.pointerEvents = "none";
             }
             else {
                 target.innerText = "O";
@@ -133,13 +144,15 @@ for (let r = 0; r < row; r++) {
                 const whoWon = won(gameBoard);
                 switch (whoWon) {
                     case 1:
-                        console.log("O X venceu");
+                        (_d = document.getElementById("titleH3")) === null || _d === void 0 ? void 0 : _d.innerText = "O X venceu!";
+                        disableSquares();
                         break;
                     case 0:
-                        console.log("O bolinha venceu");
+                        (_e = document.getElementById("titleH3")) === null || _e === void 0 ? void 0 : _e.innerText = "O bolinha venceu!";
+                        disableSquares();
                         break;
                     case 3:
-                        console.log("Deu empate");
+                        (_f = document.getElementById("titleH3")) === null || _f === void 0 ? void 0 : _f.innerText = "Deu empate!";
                         break;
                     case 4:
                         console.log("Continua");
@@ -147,8 +160,27 @@ for (let r = 0; r < row; r++) {
                     default:
                         console.log("Vish, deu erro");
                 }
+                target.style.pointerEvents = "none";
             }
             console.log(gameBoard);
         });
     }
 }
+btnRestart === null || btnRestart === void 0 ? void 0 : btnRestart.addEventListener("click", () => {
+    var _a;
+    gameBoard = [
+        [2, 2, 2],
+        [2, 2, 2],
+        [2, 2, 2]
+    ];
+    for (let r = 0; r < row; r++) {
+        for (let c = 0; c < column; c++) {
+            const square = document.getElementById(`${r}-${c}`);
+            square === null || square === void 0 ? void 0 : square.innerText = "";
+            square === null || square === void 0 ? void 0 : square.style.pointerEvents = "auto";
+        }
+    }
+    played = [0];
+    (_a = document.getElementById("turnOf")) === null || _a === void 0 ? void 0 : _a.innerText = "Vez de X";
+});
+updateTurn(0);

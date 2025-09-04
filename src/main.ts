@@ -1,12 +1,22 @@
 // my logic is: 0 represents the little ball and 1 represents the x
 const row = 3;
 const column = 3;
+const btnRestart = document.getElementById("restart");
 let played: number[] = [0];
 let gameBoard: number[][] = [
     [2, 2, 2],
     [2, 2, 2],
     [2, 2, 2]
 ]
+
+function includesNumber(arr: number[], element: number): boolean {
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] === element) {
+            return true;
+        }
+    }
+    return false;
+}
 
 function won(table: number[][]): number {
     //first, the simple verification
@@ -37,8 +47,13 @@ function won(table: number[][]): number {
     //third verification
     const storageValues_: number[] = [];
 
-    for (let i = 3; i >= 0; i--) {
-        storageValues_.push(table[i][i]);
+    for (let r = table.length - 1; r >= 0; r--) {
+        for (let c = 0; c < column; c++) {
+            if (includesNumber(storageValues_, table[r][c])) {
+                continue;
+            }
+            storageValues.push(table[r][c]);
+        }
     }
 
     if (storageValues_[0] === 1 && storageValues_[1] === 1 && storageValues_[2] === 1) {
@@ -66,8 +81,8 @@ function won(table: number[][]): number {
             }
         }
     }
-    // if nothing
-    return 3; // 3 will be in case of a tie;
+
+    return 3;
 }
 
 function fillGameBoard(): void {
@@ -77,6 +92,15 @@ function fillGameBoard(): void {
             nDiv.id = `${r}-${c}`;
             nDiv.className = "square";
             document.getElementById("gameBoard")?.appendChild(nDiv);
+        }
+    }
+}
+
+function disableSquares(): void {
+    for (let r = 0; r < row; r++) {
+        for (let c = 0; c < column; c++) {
+            let theDiv = document.getElementById(`${r}-${c}`);
+            theDiv?.style.pointerEvents = "none";
         }
     }
 }
@@ -120,13 +144,15 @@ for (let r = 0; r < row; r++) {
             updateTurn(1);
 
             const whoWon = won(gameBoard);
-
+    
             switch(whoWon) {
                 case 1:
                     document.getElementById("titleH3")?.innerText = "O X venceu!";
+                    disableSquares();
                     break;
                 case 0:
                     document.getElementById("titleH3")?.innerText = "O bolinha venceu!";
+                    disableSquares();
                     break;
                 case 3:
                     document.getElementById("titleH3")?.innerText = "Deu empate!";
@@ -137,6 +163,8 @@ for (let r = 0; r < row; r++) {
                 default:
                     console.log("Vish, deu erro");
             }
+
+            target.style.pointerEvents = "none";
         } else {
             target.innerText = "O";
 
@@ -151,13 +179,15 @@ for (let r = 0; r < row; r++) {
 
             switch(whoWon) {
                 case 1:
-                    console.log("O X venceu");
+                    document.getElementById("titleH3")?.innerText = "O X venceu!";
+                    disableSquares();
                     break;
                 case 0:
-                    console.log("O bolinha venceu");
+                    document.getElementById("titleH3")?.innerText = "O bolinha venceu!";
+                    disableSquares();
                     break;
                 case 3:
-                    console.log("Deu empate");
+                    document.getElementById("titleH3")?.innerText = "Deu empate!";
                     break;
                 case 4:
                     console.log("Continua");
@@ -165,9 +195,31 @@ for (let r = 0; r < row; r++) {
                 default:
                     console.log("Vish, deu erro");
             }
+            target.style.pointerEvents = "none";
         }
 
         console.log(gameBoard)
         })
     }
 }
+
+btnRestart?.addEventListener("click", () => {
+    gameBoard = [
+        [2, 2, 2],
+        [2, 2, 2],
+        [2, 2, 2]
+    ]
+
+    for (let r = 0; r < row; r++) {
+        for (let c = 0; c < column; c++) {
+            const square = document.getElementById(`${r}-${c}`);
+            square?.innerText = "";
+            square?.style.pointerEvents = "auto";
+        }
+    }
+
+    played = [0];
+    document.getElementById("turnOf")?.innerText = "Vez de X";
+})
+
+updateTurn(0);
